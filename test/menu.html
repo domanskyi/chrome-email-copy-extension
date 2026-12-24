@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Account menu fixture</title>
+<style>
+  body { background:#1f1f1f; color:#e3e3e3; font:14px sans-serif; padding:24px }
+  a { display:block; background:#111; color:inherit; text-decoration:none; padding:12px 16px; margin:4px 0; width:340px; border-radius:8px }
+  .mail { color:#aaa }
+</style>
+<div><div>Test User</div><div class="mail">main@example.com</div></div>
+<a href="#switched-1"><div>Test User</div><div class="mail">work@example.org</div></a>
+<a href="#switched-2"><div>Test User</div><div class="mail">second.account@example.com</div></a>
+<div id="later"></div>
+<script>
+  window.rowClicks = 0;
+  window.copied = [];
+  document.querySelectorAll('a').forEach(a => a.addEventListener('click', () => window.rowClicks++));
+  document.addEventListener('mousedown', () => window.rowClicks++);
+  // Runs after the extension's handler, so record what ended up on the clipboard event.
+  const set = DataTransfer.prototype.setData;
+  DataTransfer.prototype.setData = function (type, value) { window.copied.push(value); return set.call(this, type, value); };
+  setTimeout(() => {
+    document.getElementById('later').innerHTML = '<a href="#switched-3"><div class="mail">lazy@example.com</div></a>';
+  }, 300);
+</script>
+<script src="../extension/content.js"></script>
