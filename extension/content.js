@@ -59,6 +59,12 @@ for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click',
   }, true);
 }
 
+// The block that would cut the button off together with a long email.
+function clippingBox(element) {
+  while (getComputedStyle(element).display === 'inline') element = element.parentElement;
+  return getComputedStyle(element).overflowX === 'visible' ? null : element;
+}
+
 function addButtons() {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const found = [];
@@ -70,7 +76,19 @@ function addButtons() {
     if (node.nextSibling?.nodeType === 1 && node.nextSibling.hasAttribute(BUTTON)) continue;
     found.push([node, email]);
   }
-  for (const [node, email] of found) node.after(createButton(email));
+  for (const [node, email] of found) {
+    const box = clippingBox(node.parentElement);
+    if (!box) {
+      node.after(createButton(email));
+    } else if (!box.querySelector(`:scope > [${BUTTON}]`)) {
+      // Reserve room on the right, so the ellipsis shortens the email instead.
+      box.style.position = 'relative';
+      box.style.paddingRight = '24px';
+      const button = createButton(email);
+      Object.assign(button.style, { position: 'absolute', right: '0', top: '50%', transform: 'translateY(-50%)', margin: '0' });
+      box.append(button);
+    }
+  }
 }
 
 addButtons();
